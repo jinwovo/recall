@@ -12,8 +12,8 @@ authors:
   - alias: jinwovo
 repository-code: "https://github.com/jinwovo/recall"
 license: MIT
-version: 1.1.0
-date-released: 2026-07-29
+version: 1.2.0
+date-released: 2026-11-29
 keywords:
   - retrieval-augmented generation
   - hybrid search
