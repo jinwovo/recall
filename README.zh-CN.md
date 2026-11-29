@@ -4,6 +4,10 @@
 
 [![CI](https://github.com/jinwovo/recall/actions/workflows/ci.yml/badge.svg)](https://github.com/jinwovo/recall/actions/workflows/ci.yml)
 [![eval](https://github.com/jinwovo/recall/actions/workflows/eval.yml/badge.svg)](https://github.com/jinwovo/recall/actions/workflows/eval.yml)
+[![images](https://github.com/jinwovo/recall/actions/workflows/images.yml/badge.svg)](https://github.com/jinwovo/recall/actions/workflows/images.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![PyPI: retrieval-eval-gate](https://img.shields.io/pypi/v/retrieval-eval-gate?label=retrieval-eval-gate)](https://pypi.org/project/retrieval-eval-gate/)
+![No API key needed](https://img.shields.io/badge/API%20key-not%20needed-brightgreen)
 
 混合(BM25 + 稠密向量)检索与有据可依的 RAG 问答,作为一个后端工程问题来构建。然后又重建了一次,
 因为第一个版本的质量声明没能经受住检验。
@@ -16,6 +20,22 @@
   <source media="(prefers-color-scheme: dark)" srcset="docs/anytime-dark.png">
   <img src="docs/anytime-light.png" alt="左:每个查询后都检查一次的固定样本 95% 置信区间,在 50 个查询时有 17% 的运行、在 300 个查询时有 33% 的运行错过真值,而 anytime-valid 置信序列只有 0.2–2.6%。右:序贯门禁在 300 个查询的预算中,对明显失效的系统只用 30 个、对明显良好的系统只用 55 个,只有对恰好落在阈值上的系统才用满全部预算。">
 </picture>
+
+### 一览
+
+| | |
+|---|---|
+| **可以直接运行的 RAG 栈** | 基于 Elasticsearch 的混合检索(BM25 + `bge-m3` 向量 + RRF + cross-encoder 重排),支持韩语和英语;Kafka 入库带 DLQ 重放;答案以可点击的引用流式输出。通过 Ollama 使用免费本地 LLM,**无需 API key**。→ [快速开始](#快速开始) |
+| **成为主张的数字** | 每个指标都带区间。CI 门禁是 anytime-valid 的,可以提前停止。决定成本和幻觉的常数是 conformal 证书,过期时会报警;LLM 评审用人工标注校准。→ [五项保证](#现在已成为保证的五件事) |
+| **用于你自己 RAG 的门禁** | 同样的统计方法,以零依赖 CLI、GitHub Action 和[浏览器工具](https://jinwovo.github.io/rag-eval-gate/)提供。→ [使用门禁](#在你自己的仓库中使用评估门禁) |
+| **像生产代码一样测试** | 292 个评估框架测试(仅标准库),142 个后端测试(含针对真实 ES、Kafka、MinIO 的 Testcontainers 套件),以及 18 篇 ADR,包括推翻了早期决定的那些。 |
+
+**已经有 RAG 评估表了?** 不运行任何东西,就能检查它实际能主张什么:
+
+```bash
+pip install retrieval-eval-gate
+rag-eval-gate audit -n 10 -v 1.00 -b 0.70    # 10 个查询,Recall@5 = 1.00 对比基线 0.70
+```
 
 ---
 
@@ -575,7 +595,7 @@ DLQ 是队列,不是坟场:**`/admin` 运维页面**闭合了事故处理闭环 
 
 - **后端:** Java 21、Spring Boot、WebFlux (SSE)
 - **LLM:** 通过 `recall.llm.provider` 可插拔 —— Claude(默认),或兼容 OpenAI 的 Groq / Ollama(本地、免费、无需 key)
-- **检索 / 向量:** Elasticsearch 8.18(Nori 分析器 + `dense_vector` kNN,BBQ 量化并带过采样重打分)
+- **检索 / 向量:** Elasticsearch 8.19(Nori 分析器 + `dense_vector` kNN,BBQ 量化并带过采样重打分)
 - **嵌入 / 重排序:** `BAAI/bge-m3` + `BAAI/bge-reranker-v2-m3`(Python FastAPI sidecar)
 - **消息:** Kafka(异步导入) · **存储:** Redis、PostgreSQL、MinIO/S3
 - **前端:** Next.js、TypeScript、Tailwind · **可观测性:** Micrometer + Prometheus + Grafana
@@ -637,6 +657,16 @@ docs/adr/           every decision, including the ones that overturned earlier o
 - 一旦有预算的 API key 使 CI 中的 LLM 判定可行,就把 groundedness 评估作为第二道 CI 门禁
 - 配置 `claude` 提供方时使用 Claude 原生引用(精确到字符范围的依据)
 - 针对 judge 的结论而非检索代理指标来校准拒答阈值
+
+## 参与贡献
+
+最有用的贡献不需要写代码:事实性证书正等待几百条人工标注的主张([标注指南](docs/LABELING-GUIDE.md))。
+代码贡献所需的检查和约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。看起来不对的数字也是 bug,
+有对应的 [issue 模板](https://github.com/jinwovo/recall/issues/new/choose)。
+
+## 引用
+
+GitHub 的 **Cite this repository** 按钮使用 [`CITATION.cff`](CITATION.cff)。
 
 ## 许可证
 

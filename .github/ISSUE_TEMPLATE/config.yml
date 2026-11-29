@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Gate your own RAG pipeline
+    url: https://github.com/jinwovo/rag-eval-gate
+    about: The standalone eval gate (CLI, GitHub Action, browser tool) has its own repo.

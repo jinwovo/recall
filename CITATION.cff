@@ -1,0 +1,50 @@
+cff-version: 1.2.0
+message: "If you use Recall or its evaluation methodology, please cite it as below."
+title: "Recall: a RAG system that can prove its own claims"
+abstract: >-
+  Hybrid (BM25 + dense vector) search and grounded RAG question answering whose quality
+  claims carry statistical guarantees: confidence intervals on every metric, anytime-valid
+  sequential CI gates, conformal risk certificates for retrieval depth and abstention with
+  drift alarms, prediction-powered calibration of the LLM judge, and claim-level conformal
+  factuality.
+type: software
+authors:
+  - alias: jinwovo
+repository-code: "https://github.com/jinwovo/recall"
+license: MIT
+version: 1.1.0
+date-released: 2026-07-29
+keywords:
+  - retrieval-augmented generation
+  - hybrid search
+  - evaluation
+  - anytime-valid inference
+  - conformal prediction
+  - prediction-powered inference
+references:
+  - type: article
+    title: "Estimating means of bounded random variables by betting"
+    authors:
+      - family-names: Waudby-Smith
+        given-names: Ian
+      - family-names: Ramdas
+        given-names: Aaditya
+    journal: "Journal of the Royal Statistical Society Series B"
+    year: 2024
+    doi: 10.1093/jrsssb/qkad009
+  - type: article
+    title: "Prediction-powered inference"
+    authors:
+      - family-names: Angelopoulos
+        given-names: Anastasios N.
+      - family-names: Bates
+        given-names: Stephen
+      - family-names: Fannjiang
+        given-names: Clara
+      - family-names: Jordan
+        given-names: Michael I.
+      - family-names: Zrnic
+        given-names: Tijana
+    journal: "Science"
+    year: 2023
+    doi: 10.1126/science.adi6000

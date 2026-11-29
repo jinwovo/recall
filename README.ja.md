@@ -4,6 +4,10 @@
 
 [![CI](https://github.com/jinwovo/recall/actions/workflows/ci.yml/badge.svg)](https://github.com/jinwovo/recall/actions/workflows/ci.yml)
 [![eval](https://github.com/jinwovo/recall/actions/workflows/eval.yml/badge.svg)](https://github.com/jinwovo/recall/actions/workflows/eval.yml)
+[![images](https://github.com/jinwovo/recall/actions/workflows/images.yml/badge.svg)](https://github.com/jinwovo/recall/actions/workflows/images.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![PyPI: retrieval-eval-gate](https://img.shields.io/pypi/v/retrieval-eval-gate?label=retrieval-eval-gate)](https://pypi.org/project/retrieval-eval-gate/)
+![No API key needed](https://img.shields.io/badge/API%20key-not%20needed-brightgreen)
 
 ハイブリッド(BM25 + 密ベクトル)検索と根拠に基づく RAG 質問応答を、バックエンドエンジニアリングの
 問題として構築したプロジェクトです。そしてもう一度作り直しました。最初のバージョンの品質に関する主張が、
@@ -18,6 +22,22 @@
   <source media="(prefers-color-scheme: dark)" srcset="docs/anytime-dark.png">
   <img src="docs/anytime-light.png" alt="左: クエリごとに確認する固定標本の 95% 信頼区間は、50 クエリで 17%、300 クエリで 33% の実行で真値を外すが、anytime-valid な信頼系列では 0.2〜2.6%。右: 逐次ゲートは 300 クエリの予算のうち、明らかに壊れたシステムに 30、明らかに良いシステムに 55 を使い、ちょうど閾値上にあるシステムにだけ予算をすべて使う。">
 </picture>
+
+### ひと目でわかる
+
+| | |
+|---|---|
+| **すぐ動かせる RAG スタック** | Elasticsearch 上のハイブリッド検索(BM25 + `bge-m3` ベクトル + RRF + cross-encoder リランク)。韓国語と英語に対応し、Kafka によるインジェストには DLQ 再処理があり、回答はクリックできる引用付きでストリーミングされます。Ollama の無料ローカル LLM を使うので **API キーは不要です**。→ [クイックスタート](#クイックスタート) |
+| **主張になる数値** | すべての指標に区間が付きます。CI ゲートは anytime-valid なので早期に止められます。コストとハルシネーションを決める定数は conformal 証明書で、期限が切れるとアラームが鳴り、LLM ジャッジは人手ラベルで較正されます。→ [5 つの保証](#保証になった-5-つのこと) |
+| **自分の RAG に使えるゲート** | 同じ統計を、依存ゼロの CLI、GitHub Action、[ブラウザツール](https://jinwovo.github.io/rag-eval-gate/)として提供します。→ [ゲートを使う](#自分のリポジトリで-eval-ゲートを使う) |
+| **本番同様にテスト** | ハーネステスト 292 件(標準ライブラリのみ)、実際の ES・Kafka・MinIO を使う Testcontainers スイートを含むバックエンドテスト 142 件、そして以前の決定を覆したものも含む ADR 18 件。 |
+
+**RAG の評価表がすでにありますか?** 何も実行せずに、その表が実際に何を主張できるかを確認できます。
+
+```bash
+pip install retrieval-eval-gate
+rag-eval-gate audit -n 10 -v 1.00 -b 0.70    # 10 クエリ、Recall@5 = 1.00 対ベースライン 0.70
+```
 
 ---
 
@@ -637,7 +657,7 @@ DLQ は墓場ではなくキューです。**`/admin` 運用ページ**がイン
 
 - **バックエンド:** Java 21、Spring Boot、WebFlux (SSE)
 - **LLM:** `recall.llm.provider` で差し替え可能 — Claude(デフォルト)、または OpenAI 互換の Groq / Ollama(ローカル、無料、キー不要)
-- **検索 / ベクトル:** Elasticsearch 8.18(Nori アナライザ + `dense_vector` kNN、オーバーサンプリング再採点付きの BBQ 量子化)
+- **検索 / ベクトル:** Elasticsearch 8.19(Nori アナライザ + `dense_vector` kNN、オーバーサンプリング再採点付きの BBQ 量子化)
 - **埋め込み / 再ランキング:** `BAAI/bge-m3` + `BAAI/bge-reranker-v2-m3`(Python FastAPI サイドカー)
 - **メッセージング:** Kafka(非同期取り込み) · **ストア:** Redis、PostgreSQL、MinIO/S3
 - **フロントエンド:** Next.js、TypeScript、Tailwind · **可観測性:** Micrometer + Prometheus + Grafana
@@ -700,6 +720,17 @@ docs/adr/           every decision, including the ones that overturned earlier o
 - 予算付きの API キーで CI での LLM 判定が可能になれば、groundedness 評価を 2 つ目の CI ゲートに
 - `claude` プロバイダ設定時の Claude ネイティブ引用(正確な文字範囲による根拠付け)
 - 回答拒否の閾値を、検索の代理指標ではなく judge の判定に対して較正する
+
+## コントリビュート
+
+最も役立つ貢献にはコードが要りません。事実性の証明書は、人手でラベル付けされた数百件の主張を待っています
+([ラベリングガイド](docs/LABELING-GUIDE.md))。コードの貢献に必要なチェックと規約は
+[CONTRIBUTING.md](CONTRIBUTING.md) にあります。数値がおかしく見えるならそれもバグで、そのための
+[Issue テンプレート](https://github.com/jinwovo/recall/issues/new/choose)があります。
+
+## 引用
+
+GitHub の **Cite this repository** ボタンは [`CITATION.cff`](CITATION.cff) を使います。
 
 ## ライセンス
 

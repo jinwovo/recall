@@ -4,6 +4,10 @@
 
 [![CI](https://github.com/jinwovo/recall/actions/workflows/ci.yml/badge.svg)](https://github.com/jinwovo/recall/actions/workflows/ci.yml)
 [![eval](https://github.com/jinwovo/recall/actions/workflows/eval.yml/badge.svg)](https://github.com/jinwovo/recall/actions/workflows/eval.yml)
+[![images](https://github.com/jinwovo/recall/actions/workflows/images.yml/badge.svg)](https://github.com/jinwovo/recall/actions/workflows/images.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![PyPI: retrieval-eval-gate](https://img.shields.io/pypi/v/retrieval-eval-gate?label=retrieval-eval-gate)](https://pypi.org/project/retrieval-eval-gate/)
+![No API key needed](https://img.shields.io/badge/API%20key-not%20needed-brightgreen)
 
 Hybrid (BM25 + dense vector) search and grounded RAG question-answering, built as a backend
 engineering problem. Then built a second time, because the first version's quality claims
@@ -18,6 +22,22 @@ repo's own README first, and three of its headline claims failed.
   <source media="(prefers-color-scheme: dark)" srcset="docs/anytime-dark.png">
   <img src="docs/anytime-light.png" alt="Left: a fixed-N 95% confidence interval, checked after every query, misses the true score in 17% of runs at 50 queries and 33% at 300, against 0.2-2.6% for an anytime-valid confidence sequence. Right: a sequential gate spends 30 of its 300-query budget on a clearly broken system and 55 on a clearly good one, but the full budget on one sitting exactly at the threshold.">
 </picture>
+
+### At a glance
+
+| | |
+|---|---|
+| **A RAG stack you can run** | Hybrid search (BM25 + `bge-m3` vectors + RRF + cross-encoder rerank) on Elasticsearch, Korean and English, Kafka ingestion with DLQ replay, answers streamed with clickable citations. Free local LLM through Ollama, so **no API key is needed**. → [Quickstart](#quickstart) |
+| **Numbers that are claims** | Every metric carries an interval. The CI gate is anytime-valid, so it may stop early. Cost and hallucination constants are conformal certificates that raise an alarm when they expire, and the LLM judge is calibrated against human labels. → [Five guarantees](#five-things-that-are-now-guarantees) |
+| **A gate for your own RAG** | The same statistics as a zero-dependency CLI, a GitHub Action and a [browser tool](https://jinwovo.github.io/rag-eval-gate/). → [Use the gate](#use-the-eval-gate-in-your-own-repo) |
+| **Tested like production** | 292 harness tests (stdlib only), 142 backend tests including Testcontainers suites against real ES, Kafka and MinIO, and 18 ADRs, including the ones that overturned earlier ones. |
+
+**Got a RAG eval table already?** Check what it can actually claim, without running anything:
+
+```bash
+pip install retrieval-eval-gate
+rag-eval-gate audit -n 10 -v 1.00 -b 0.70    # 10 queries, Recall@5 = 1.00 vs baseline 0.70
+```
 
 ---
 
@@ -673,7 +693,7 @@ forensics, and stamps provenance that survives repeated round-trips. Proven end-
 
 - **Backend:** Java 21, Spring Boot, WebFlux (SSE)
 - **LLM:** pluggable via `recall.llm.provider` — Claude (default), or OpenAI-compatible Groq / Ollama (local, free, no key)
-- **Search / vector:** Elasticsearch 8.18 (Nori analyzer + `dense_vector` kNN, BBQ-quantized with oversampled rescoring)
+- **Search / vector:** Elasticsearch 8.19 (Nori analyzer + `dense_vector` kNN, BBQ-quantized with oversampled rescoring)
 - **Embedding / rerank:** `BAAI/bge-m3` + `BAAI/bge-reranker-v2-m3` (Python FastAPI sidecar)
 - **Messaging:** Kafka (async ingestion) · **Stores:** Redis, PostgreSQL, MinIO/S3
 - **Frontend:** Next.js, TypeScript, Tailwind · **Observability:** Micrometer + Prometheus + Grafana
@@ -734,6 +754,17 @@ docs/adr/           every decision, including the ones that overturned earlier o
 - Groundedness eval as a second CI gate, once a budgeted API key makes LLM-judging in CI viable
 - Claude native citations (exact char-span grounding) when the `claude` provider is configured
 - Calibrating the abstention threshold against judge verdicts rather than the retrieval proxy
+
+## Contributing
+
+The most useful contribution needs no code: the factuality certificate is waiting on a few
+hundred human-labelled claims ([labeling guide](docs/LABELING-GUIDE.md)). For code, the checks
+and conventions are in [CONTRIBUTING.md](CONTRIBUTING.md). A number that looks wrong is a bug,
+and there is an [issue template](https://github.com/jinwovo/recall/issues/new/choose) for it.
+
+## Citing
+
+GitHub's **Cite this repository** button uses [`CITATION.cff`](CITATION.cff).
 
 ## License
 

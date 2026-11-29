@@ -1,0 +1,15 @@
+name: Idea
+description: A retrieval technique, a statistical guarantee, or a tool to add
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How we would know it works
+      description: The measurement that would show it helps, and what result would mean dropping it.

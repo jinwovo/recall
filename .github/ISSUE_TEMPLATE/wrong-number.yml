@@ -1,0 +1,29 @@
+name: A number looks wrong
+description: A metric, interval, guarantee or README claim that does not hold up
+labels: [measurement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repo treats a wrong number as a bug, including one in its own README.
+        The most useful report names the command that produced the number.
+  - type: input
+    id: claim
+    attributes:
+      label: The claim
+      placeholder: "README, section 1: the sequential gate passes Recall@5 = 0.95 in 89 queries"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and output
+      description: What you ran (make eval-anytime, rag-eval-gate audit, ...) and what it printed.
+      render: console
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why you think it is wrong
+      description: A closed form, a reference implementation, a paper, or a different run.
